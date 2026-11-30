@@ -81,6 +81,39 @@
   const titleName  = document.getElementById('showcase-title');
   const titleAnim  = document.getElementById('showcase-anim');
   const pauseBadge = document.getElementById('pause-badge');
+  const modeBadge  = document.getElementById('mode-badge');
+
+  // Exact High-Definition Source Photographs
+  const PORTRAIT_SRCS = [
+    'assets/couple_1_park.jpg',
+    'assets/couple_2_closeup.jpg',
+    'assets/couple_3_standing.jpg',
+    'assets/couple_4_train.jpg'
+  ];
+  const portraitImgs = PORTRAIT_SRCS.map((src) => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+
+  // View Mode: 'photo' (100% Exact HD Photograph) or 'ascii' (Cyber Matrix ASCII)
+  let viewMode = 'photo';
+  function updateModeBadge() {
+    if (modeBadge) {
+      modeBadge.textContent = viewMode === 'photo' ? '🖼️ HD Photo' : '👾 ASCII Code';
+    }
+  }
+  function toggleViewMode() {
+    viewMode = viewMode === 'photo' ? 'ascii' : 'photo';
+    updateModeBadge();
+  }
+  if (modeBadge) {
+    modeBadge.addEventListener('click', toggleViewMode);
+  }
+
+  // Trailing cursor stardust sparkles
+  const trailingSparks = [];
+  const MAX_SPARKS = 45;
 
   // Math Helpers
   function clamp(v, lo, hi) {
@@ -778,6 +811,8 @@
       }
     } else if (e.code === 'KeyM') {
       toggleSisterMessage();
+    } else if (e.code === 'KeyA') {
+      toggleViewMode();
     } else if (e.code === 'Escape' && isShowingSisterMessage) {
       hideSisterMessage();
       if (currentPortraitIndex >= PORTRAITS.length - 1) {
@@ -865,19 +900,218 @@
       // Pass 1: Backdrop matrix grid
       backdrop.draw(ctx, scale, offX, offY, elapsed);
 
-      // Monospace font setup - perfectly fitted to cell bounds (0% horizontal overlap)
-      const fontSize = Math.max(5.5, CELL_H * scale * 0.98);
-      ctx.font = `600 ${fontSize.toFixed(2)}px "Consolas", "Courier New", "SF Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      if (viewMode === 'photo') {
+        const activeImg = portraitImgs[currentPortraitIndex];
+        if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
+          const drawX = offX;
+          const drawY = offY;
+          const drawW = SRC_W * scale;
+          const drawH = SRC_H * scale;
 
-      // Transition dissolve factor at the end of showcase cycle
-      const isDissolving = elapsed > PHASE_ZOOM_OUT_END;
-      const dissolveP = isDissolving ? clamp((elapsed - PHASE_ZOOM_OUT_END) / (PHASE_DISSOLVE_END - PHASE_ZOOM_OUT_END), 0, 1) : 0;
+          const isDissolving = elapsed > PHASE_ZOOM_OUT_END;
+          const dissolveP = isDissolving ? clamp((elapsed - PHASE_ZOOM_OUT_END) / (PHASE_DISSOLVE_END - PHASE_ZOOM_OUT_END), 0, 1) : 0;
+          const photoAlpha = isDissolving ? (1.0 - dissolveP) : 1.0;
 
-      // ---------------------------------------------------------------------
-      // PASS 2: MAIN ASCII CELL PASS WITH DISTINCT OPENING ANIMATIONS
-      // ---------------------------------------------------------------------
+          // Opening reveal progression (0.0s - 3.4s)
+          const openProg = clamp(elapsed / 3.4, 0, 1.0);
+
+          ctx.save();
+          if (openProg < 1.0) {
+            if (ACTIVE_ANIM_TYPE === 'bloom') {
+              // 1. Solar Radial Bloom (Park Sunlight)
+              const easeProg = smoothstep(0, 1, openProg);
+              const maxR = Math.hypot(drawW, drawH) * 0.85;
+              const curR = easeProg * maxR;
+              const fX = offX + (MAN_FC_X + WOMAN_FC_X) * 0.5 * scale;
+              const fY = offY + (MAN_FC_Y + WOMAN_FC_Y) * 0.5 * scale;
+
+              ctx.beginPath();
+              ctx.arc(fX, fY, curR, 0, Math.PI * 2);
+              ctx.clip();
+              ctx.globalAlpha = photoAlpha;
+              ctx.drawImage(activeImg, drawX, drawY, drawW, drawH);
+              ctx.restore();
+
+              // Glowing solar burning rim
+              if (openProg < 0.95) {
+                ctx.save();
+                ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - openProg).toFixed(2)})`;
+                ctx.lineWidth = 4 * dpr;
+                ctx.beginPath();
+                ctx.arc(fX, fY, curR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                for (let e = 0; e < 24; e++) {
+                  const ang = (e / 24) * Math.PI * 2 + elapsed * 2.5;
+                  const er = curR + (Math.sin(e * 7 + elapsed * 8) * 12);
+                  const ex = fX + Math.cos(ang) * er;
+                  const ey = fY + Math.sin(ang) * er;
+                  ctx.fillStyle = e % 2 === 0 ? '#fde047' : '#fb923c';
+                  ctx.beginPath();
+                  ctx.arc(ex, ey, 2.5, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            } else if (ACTIVE_ANIM_TYPE === 'matrix') {
+              // 2. Matrix Cascade Cyber Stream (Cozy Close-up)
+              const easeProg = smoothstep(0, 1, openProg);
+              const wipeH = easeProg * (drawH + 40);
+
+              ctx.beginPath();
+              ctx.rect(drawX, drawY, drawW, wipeH);
+              ctx.clip();
+              ctx.globalAlpha = photoAlpha;
+              ctx.drawImage(activeImg, drawX, drawY, drawW, drawH);
+              ctx.restore();
+
+              if (openProg < 0.95) {
+                ctx.save();
+                const frontY = drawY + wipeH;
+                const grad = ctx.createLinearGradient(0, frontY - 25, 0, frontY + 5);
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                grad.addColorStop(0.8, 'rgba(52, 211, 153, 0.7)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(drawX, frontY - 15, drawW, 16);
+
+                ctx.font = '600 12px monospace';
+                ctx.fillStyle = '#34d399';
+                for (let mx = drawX + 12; mx < drawX + drawW; mx += 26) {
+                  const rChar = ['0', '1', '$', '#', '@'][Math.floor(Math.sin(mx + elapsed * 10) * 2 + 2)];
+                  ctx.fillText(rChar, mx, frontY + (Math.sin(mx * 5 + elapsed * 15) * 18));
+                }
+                ctx.restore();
+              }
+            } else if (ACTIVE_ANIM_TYPE === 'spiral') {
+              // 3. Constellation Spiral Convergence (Grace & Glow)
+              const easeProg = smoothstep(0, 1, openProg);
+              const maxR = Math.hypot(drawW, drawH) * 0.9;
+              const curR = easeProg * maxR;
+              const sX = offX + drawW * 0.5;
+              const sY = offY + drawH * 0.45;
+
+              ctx.beginPath();
+              ctx.arc(sX, sY, curR, 0, Math.PI * 2);
+              ctx.clip();
+              ctx.globalAlpha = photoAlpha;
+              ctx.drawImage(activeImg, drawX, drawY, drawW, drawH);
+              ctx.restore();
+
+              if (openProg < 0.95) {
+                ctx.save();
+                for (let s = 0; s < 30; s++) {
+                  const theta = s * 0.55 + elapsed * 3.5;
+                  const rad = (1 - easeProg) * 150 + (s / 30) * curR;
+                  const sx = sX + Math.cos(theta) * rad;
+                  const sy = sY + Math.sin(theta) * rad;
+                  ctx.fillStyle = s % 3 === 0 ? '#fbcfe8' : '#fef08a';
+                  ctx.font = '600 13px sans-serif';
+                  ctx.fillText('✦', sx, sy);
+                }
+                ctx.restore();
+              }
+            } else if (ACTIVE_ANIM_TYPE === 'velocity') {
+              // 4. Kinetic Velocity Sweep (Golden Hour Ride)
+              const easeProg = smoothstep(0, 1, openProg);
+              const wipeW = easeProg * (drawW + 40);
+
+              ctx.beginPath();
+              ctx.rect(drawX, drawY, wipeW, drawH);
+              ctx.clip();
+              ctx.globalAlpha = photoAlpha;
+              ctx.drawImage(activeImg, drawX, drawY, drawW, drawH);
+              ctx.restore();
+
+              if (openProg < 0.95) {
+                ctx.save();
+                const frontX = drawX + wipeW;
+                const grad = ctx.createLinearGradient(frontX - 35, 0, frontX + 10, 0);
+                grad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+                grad.addColorStop(0.7, 'rgba(244, 114, 182, 0.6)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(frontX - 25, drawY, 28, drawH);
+                ctx.restore();
+              }
+            }
+          } else {
+            // Full pristine, razor-sharp high-definition original photo
+            ctx.globalAlpha = photoAlpha;
+            ctx.drawImage(activeImg, drawX, drawY, drawW, drawH);
+            ctx.restore();
+          }
+
+          // Trailing sparkling stardust on cursor motion
+          if (cursor.active && (cursor.vx !== 0 || cursor.vy !== 0)) {
+            if (trailingSparks.length < MAX_SPARKS && Math.random() > 0.4) {
+              trailingSparks.push({
+                x: cursor.sx,
+                y: cursor.sy,
+                vx: (Math.random() - 0.5) * 40,
+                vy: (Math.random() - 0.5) * 40 - 18,
+                life: 0.85,
+                age: 0,
+                color: Math.random() > 0.5 ? '#f472b6' : '#fbbf24',
+                char: ['✨', '✦', '♥', '★'][Math.floor(Math.random() * 4)],
+                size: 11 + Math.random() * 8
+              });
+            }
+          }
+
+          // Draw trailing sparkles
+          if (trailingSparks.length > 0) {
+            ctx.save();
+            for (let sp = trailingSparks.length - 1; sp >= 0; sp--) {
+              const spark = trailingSparks[sp];
+              spark.age += dt;
+              if (spark.age >= spark.life) {
+                trailingSparks.splice(sp, 1);
+                continue;
+              }
+              spark.x += spark.vx * dt;
+              spark.y += spark.vy * dt;
+              const sAlpha = 1.0 - spark.age / spark.life;
+              ctx.globalAlpha = sAlpha;
+              ctx.fillStyle = spark.color;
+              ctx.font = `600 ${spark.size.toFixed(1)}px sans-serif`;
+              ctx.fillText(spark.char, spark.x, spark.y);
+            }
+            ctx.restore();
+          }
+
+          // Shockwave ripples over photo
+          if (ripples.length > 0) {
+            ctx.save();
+            for (let rpIdx = 0; rpIdx < ripples.length; rpIdx++) {
+              const rp = ripples[rpIdx];
+              const rpx = offX + rp.x * scale;
+              const rpy = offY + rp.y * scale;
+              const rpr = rp.radius * scale;
+              const rpAlpha = Math.max(0, (1 - rp.age / rp.life) * 0.45);
+              ctx.strokeStyle = `rgba(244, 114, 182, ${rpAlpha.toFixed(2)})`;
+              ctx.lineWidth = 3 * dpr;
+              ctx.beginPath();
+              ctx.arc(rpx, rpy, rpr, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+      } else {
+        // Monospace font setup - perfectly fitted to cell bounds (0% horizontal overlap)
+        const fontSize = Math.max(5.5, CELL_H * scale * 0.98);
+        ctx.font = `600 ${fontSize.toFixed(2)}px "Consolas", "Courier New", "SF Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Transition dissolve factor at the end of showcase cycle
+        const isDissolving = elapsed > PHASE_ZOOM_OUT_END;
+        const dissolveP = isDissolving ? clamp((elapsed - PHASE_ZOOM_OUT_END) / (PHASE_DISSOLVE_END - PHASE_ZOOM_OUT_END), 0, 1) : 0;
+
+        // ---------------------------------------------------------------------
+        // PASS 2: MAIN ASCII CELL PASS WITH DISTINCT OPENING ANIMATIONS
+        // ---------------------------------------------------------------------
       for (let i = 0; i < currentN; i++) {
         const col = cellCol[i];
         const row = cellRow[i];
@@ -1186,6 +1420,7 @@
         ctx.drawImage(glowCanvas, 0, 0, vw, vh);
         ctx.restore();
       }
+      } // end else (viewMode === 'ascii')
 
       // ---------------------------------------------------------------------
       // PASS 4: FLOATING CELEBRATION HEARTS & PARTICLES (Sister Message active)
@@ -1229,6 +1464,9 @@
     showSisterMessage,
     hideSisterMessage,
     toggleSisterMessage,
+    toggleViewMode,
+    getViewMode: () => viewMode,
+    setViewMode: (m) => { viewMode = m; updateModeBadge(); },
     getActiveIndex: () => currentPortraitIndex,
     getPortraits: () => PORTRAITS.map((p) => ({ id: p.id, title: p.title, animType: p.animType, cells: p.cells.length })),
     setElapsed: (t) => { manualElapsed = t; },
