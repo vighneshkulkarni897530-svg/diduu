@@ -1,0 +1,3 @@
+@echo off
+echo Starting Living ASCII Portrait - diduu...
+start "" "%~dp0index.html"

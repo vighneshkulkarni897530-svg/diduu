@@ -1,0 +1,344 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #05070c;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color: #f1f5f9;
+}
+
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  background-color: #05070c;
+  z-index: 1;
+}
+
+/* =========================================================================
+   CINEMATIC SHOWCASE TITLE BANNER (Auto-fades after reveal)
+   ========================================================================= */
+.showcase-title-box {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  background: rgba(10, 14, 26, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.showcase-title-box.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.showcase-title-box.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-8px);
+}
+
+.showcase-idx {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase-sep {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 14px;
+}
+
+.showcase-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.showcase-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 2px 7px;
+  border-radius: 9999px;
+}
+
+/* Pause badge */
+.pause-pill {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 10;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  backdrop-filter: blur(8px);
+}
+
+/* =========================================================================
+   SISTER DEDICATION MODAL & CARD (Presented after complete video showcase)
+   ========================================================================= */
+.sister-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.75) 0%, rgba(5, 7, 12, 0.92) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sister-modal-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sister-card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  background: linear-gradient(145deg, rgba(30, 27, 46, 0.82) 0%, rgba(15, 23, 42, 0.90) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.28);
+  border-radius: 28px;
+  padding: 40px 36px 32px;
+  text-align: center;
+  box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.85),
+              0 0 50px rgba(236, 72, 153, 0.18),
+              inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sister-modal-backdrop.active .sister-card {
+  transform: scale(1) translateY(0);
+}
+
+.sister-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.sister-close-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+.sister-icon-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sister-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.35) 0%, transparent 70%);
+  animation: heartPulse 2.4s ease-in-out infinite;
+}
+
+.sister-heart-icon {
+  font-size: 34px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.6));
+}
+
+@keyframes heartPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 0.9; }
+}
+
+.sister-pretitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f472b6;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sister-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 50%, #f472b6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 20px;
+  line-height: 1.25;
+}
+
+.sister-quote-badge {
+  font-size: 36px;
+  line-height: 1;
+  color: rgba(244, 114, 182, 0.35);
+  font-family: Georgia, serif;
+  margin-bottom: -10px;
+}
+
+.sister-body {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #e2e8f0;
+  font-weight: 400;
+  margin-bottom: 22px;
+  font-style: normal;
+  letter-spacing: 0.01em;
+}
+
+.sister-signoff {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+  margin-bottom: 28px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sister-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.sister-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #ec4899 0%, #e11d48 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  box-shadow: 0 4px 20px rgba(236, 72, 153, 0.45);
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(236, 72, 153, 0.6);
+  background: linear-gradient(135deg, #f472b6 0%, #f43f5e 100%);
+}
+
+.primary-btn:active {
+  transform: translateY(0);
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(244, 114, 182, 0.45);
+  transform: translateY(-2px);
+}
+
+.btn-icon {
+  font-size: 15px;
+}
+
+.sister-hint {
+  font-size: 11px;
+  color: #64748b;
+  letter-spacing: 0.02em;
+}
+
+.sister-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-family: inherit;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+/* Editing Mode */
+.sister-card.editing-mode {
+  border-color: rgba(244, 114, 182, 0.65);
+  box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.9), 0 0 50px rgba(244, 114, 182, 0.35);
+}
+
+.sister-card.editing-mode [contenteditable="true"] {
+  outline: 1px dashed rgba(244, 114, 182, 0.7);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 4px 8px;
+}

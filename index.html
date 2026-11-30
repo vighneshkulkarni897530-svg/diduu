@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Living ASCII Portrait - Cinematic Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="wallpaper" aria-label="Living ASCII Portrait Wallpaper"></canvas>
+
+  <!-- Elegant minimal title overlay (auto-fades after reveal) -->
+  <div id="showcase-banner" class="showcase-title-box">
+    <span id="showcase-index" class="showcase-idx">01 / 04</span>
+    <span class="showcase-sep">·</span>
+    <span id="showcase-title" class="showcase-name">Park Sunlight</span>
+    <span class="showcase-tag" id="showcase-anim">Radial Sunburst</span>
+  </div>
+
+  <!-- Subtle pause indicator when paused via Spacebar -->
+  <div id="pause-badge" class="pause-pill" style="display: none;">PAUSED</div>
+
+  <!-- Dedicated Sister Dedication Screen (Shown after complete video) -->
+  <div id="sister-modal" class="sister-modal-backdrop" style="display: none;">
+    <div class="sister-card">
+      <button id="sister-close-btn" class="sister-close-btn" title="Close message (M)" aria-label="Close message">✕</button>
+
+      <div class="sister-icon-wrap">
+        <span class="sister-pulse-ring"></span>
+        <span class="sister-heart-icon">💖</span>
+      </div>
+
+      <div class="sister-pretitle">A HEARTFELT DEDICATION</div>
+      <h2 id="sister-title" class="sister-title">To My Dearest Sister</h2>
+
+      <div class="sister-quote-badge">“</div>
+      <p id="sister-message" class="sister-body">
+        Through every smile, every journey, and every beautiful memory we share...
+        Having you as my sister is life's greatest blessing. Thank you for your warmth,
+        your laughter, and always being my biggest strength. May your life be filled with
+        endless happiness, love, and light.
+      </p>
+
+      <div id="sister-signoff" class="sister-signoff">Forever by your side · With all my love ✨</div>
+
+      <!-- Action Buttons -->
+      <div class="sister-actions">
+        <button id="btn-replay-showcase" class="sister-btn primary-btn">
+          <span class="btn-icon">↺</span> Replay Video
+        </button>
+        <button id="btn-edit-sister-msg" class="sister-btn secondary-btn">
+          <span class="btn-icon">✎</span> <span id="edit-btn-text">Personalize</span>
+        </button>
+      </div>
+
+      <div class="sister-hint">Tip: Press <kbd>M</kbd> anytime to view message · Press <kbd>Space</kbd> to pause</div>
+    </div>
+  </div>
+
+  <script src="portrait-data.js"></script>
+  <script src="wallpaper.js"></script>
+</body>
+</html>
